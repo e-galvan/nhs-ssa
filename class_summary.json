@@ -1,0 +1,19 @@
+{
+  "total_students": 100,
+  "total_questions": 40,
+  "class_average": 68.5,
+  "class_median": 68.1,
+  "class_std": 7.2,
+  "category_averages": {
+    "SIN": 66.4,
+    "EMI": 70.6,
+    "DEO": 68.4
+  },
+  "performance_distribution": {
+    "excellent": 0,
+    "good": 6,
+    "average": 34,
+    "below_average": 46,
+    "needs_improvement": 14
+  }
+}

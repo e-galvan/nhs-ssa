@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Analysis - Student Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .student-card { transition: all 0.3s ease; }
+        .student-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .student-card.selected { border-color: #2563EB; background-color: #EFF6FF; }
+        .category-sin { color: #2563EB; }
+        .category-emi { color: #059669; }
+        .category-deo { color: #EA580C; }
+        .chart-container { min-height: 300px; }
+        .comparison-mode .student-card { cursor: pointer; }
+        .performance-excellent { background-color: #D1FAE5; color: #065F46; }
+        .performance-good { background-color: #FEF3C7; color: #92400E; }
+        .performance-average { background-color: #FEE2E2; color: #991B1B; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Student Analytics</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-gray-900 transition-colors">Dashboard</a>
+                    <a href="students.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Students</a>
+                    <a href="questions.html" class="text-gray-600 hover:text-gray-900 transition-colors">Questions</a>
+                    <a href="import.html" class="text-gray-600 hover:text-gray-900 transition-colors">Import Data</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Student Analysis</h1>
+                    <p class="text-gray-600 mt-2">Individual student performance insights and comparison tools</p>
+                </div>
+                <div class="flex space-x-4">
+                    <button id="comparison-toggle" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        Enable Comparison Mode
+                    </button>
+                    <button id="clear-selection" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors" disabled>
+                        Clear Selection
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Search and Filters -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Search Students</label>
+                    <input type="text" id="student-search" placeholder="Search by name or ID..." 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Performance Level</label>
+                    <select id="performance-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all">All Levels</option>
+                        <option value="excellent">Excellent (90%+)</option>
+                        <option value="good">Good (80-89%)</option>
+                        <option value="average">Average (70-79%)</option>
+                        <option value="below-average">Below Average (60-69%)</option>
+                        <option value="needs-improvement">Needs Improvement (<60%)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Grade Level</label>
+                    <select id="grade-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all">All Grades</option>
+                        <option value="9th">9th Grade</option>
+                        <option value="10th">10th Grade</option>
+                        <option value="11th">11th Grade</option>
+                        <option value="12th">12th Grade</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Panel (Hidden by default) -->
+        <div id="comparison-panel" class="bg-white rounded-lg shadow-sm p-6 mb-8 hidden">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Student Comparison</h3>
+            <div id="comparison-content">
+                <p class="text-gray-500 text-center py-8">Select students to compare their performance</p>
+            </div>
+        </div>
+
+        <!-- Student Grid -->
+        <div id="student-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Student cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Selected Student Detail Modal -->
+        <div id="student-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="bg-white rounded-lg max-w-4xl w-full max-h-screen overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h2 id="modal-student-name" class="text-2xl font-bold text-gray-900"></h2>
+                                <p id="modal-student-info" class="text-gray-600 mt-1"></p>
+                            </div>
+                            <button id="close-modal" class="text-gray-400 hover:text-gray-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Student Performance Overview -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <p class="text-sm text-gray-600">Overall Score</p>
+                                <p id="modal-overall-score" class="text-3xl font-bold text-gray-900"></p>
+                            </div>
+                            <div class="text-center p-4 bg-blue-50 rounded-lg">
+                                <p class="text-sm text-blue-600">SIN Score</p>
+                                <p id="modal-sin-score" class="text-3xl font-bold category-sin"></p>
+                            </div>
+                            <div class="text-center p-4 bg-green-50 rounded-lg">
+                                <p class="text-sm text-green-600">EMI Score</p>
+                                <p id="modal-emi-score" class="text-3xl font-bold category-emi"></p>
+                            </div>
+                        </div>
+
+                        <!-- Performance Radar Chart -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Performance Breakdown</h3>
+                            <div id="modal-radar-chart" class="chart-container"></div>
+                        </div>
+
+                        <!-- Question Performance -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Question-by-Question Performance</h3>
+                            <div id="modal-question-grid" class="grid grid-cols-8 gap-2">
+                                <!-- Question performance grid will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-gray-600">
+                <p>&copy; 2024 Student Analytics Dashboard. Educational Data Analysis Platform.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Student Analysis Page JavaScript
+        class StudentAnalysisPage {
+            constructor() {
+                this.students = [];
+                this.selectedStudents = [];
+                this.comparisonMode = false;
+                this.filteredStudents = [];
+                this.modalChart = null;
+                
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await this.loadStudentData();
+                    this.renderStudentGrid();
+                    this.setupEventListeners();
+                    this.animateElements();
+                } catch (error) {
+                    console.error('Failed to initialize student analysis:', error);
+                }
+            }
+
+            async loadStudentData() {
+                try {
+                    const response = await fetch('students.json');
+                    this.students = await response.json();
+                    this.filteredStudents = [...this.students];
+                } catch (error) {
+                    console.error('Error loading student data:', error);
+                    this.loadFallbackStudentData();
+                }
+            }
+
+            loadFallbackStudentData() {
+                // Generate fallback student data
+                const names = [
+                    'Emma Johnson', 'Liam Smith', 'Olivia Brown', 'Noah Davis', 'Ava Wilson',
+                    'Oliver Miller', 'Sophia Garcia', 'Elijah Martinez', 'Charlotte Rodriguez', 'William Hernandez',
+                    'Amelia Lopez', 'James Gonzalez', 'Isabella Wilson', 'Benjamin Anderson', 'Mia Thomas',
+                    'Lucas Taylor', 'Harper Moore', 'Henry Jackson', 'Evelyn Martin', 'Alexander Lee'
+                ];
+
+                this.students = names.map((name, index) => ({
+                    id: `STU${(index + 1).toString().padStart(3, '0')}`,
+                    name: name,
+                    email: `student${index + 1}@school.edu`,
+                    grade_level: ['9th', '10th', '11th', '12th'][Math.floor(Math.random() * 4)],
+                    age: Math.floor(Math.random() * 4) + 15,
+                    overall_score: Math.floor(Math.random() * 40) + 50,
+                    category_scores: {
+                        SIN: Math.floor(Math.random() * 30) + 60,
+                        EMI: Math.floor(Math.random() * 30) + 65,
+                        DEO: Math.floor(Math.random() * 30) + 62
+                    }
+                }));
+                
+                this.filteredStudents = [...this.students];
+            }
+
+            renderStudentGrid() {
+                const grid = document.getElementById('student-grid');
+                if (!grid) return;
+
+                grid.innerHTML = this.filteredStudents.map(student => `
+                    <div class="student-card bg-white rounded-lg shadow-sm p-6 border-2 border-transparent" 
+                         data-student-id="${student.id}">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                    ${student.name.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="font-semibold text-gray-900">${student.name}</h3>
+                                    <p class="text-sm text-gray-600">${student.id} • ${student.grade_level || 'Unknown'} • ${student.teacher || 'No Teacher'}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold ${this.getPerformanceColorClass(student.overall_score)}">
+                                    ${student.overall_score}%
+                                </p>
+                                <p class="text-xs text-gray-500">Overall Score</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <div class="text-center p-2 bg-blue-50 rounded">
+                                <p class="text-xs text-blue-600 font-medium">SIN</p>
+                                <p class="text-lg font-bold category-sin">${student.category_scores.SIN}%</p>
+                            </div>
+                            <div class="text-center p-2 bg-green-50 rounded">
+                                <p class="text-xs text-green-600 font-medium">EMI</p>
+                                <p class="text-lg font-bold category-emi">${student.category_scores.EMI}%</p>
+                            </div>
+                            <div class="text-center p-2 bg-orange-50 rounded">
+                                <p class="text-xs text-orange-600 font-medium">DEO</p>
+                                <p class="text-lg font-bold category-deo">${student.category_scores.DEO}%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            <button class="flex-1 px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors view-student-btn">
+                                View Details
+                            </button>
+                            <button class="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded hover:bg-gray-50 transition-colors select-student-btn" style="display: none;">
+                                Select
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                this.setupStudentCardListeners();
+            }
+
+            getPerformanceColorClass(score) {
+                if (score >= 90) return 'text-green-600';
+                if (score >= 80) return 'text-yellow-600';
+                if (score >= 70) return 'text-orange-600';
+                if (score >= 60) return 'text-red-600';
+                return 'text-red-800';
+            }
+
+            setupStudentCardListeners() {
+                // View details buttons
+                document.querySelectorAll('.view-student-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const card = e.target.closest('.student-card');
+                        const studentId = card.dataset.studentId;
+                        this.showStudentModal(studentId);
+                    });
+                });
+
+                // Select buttons (for comparison)
+                document.querySelectorAll('.select-student-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const card = e.target.closest('.student-card');
+                        const studentId = card.dataset.studentId;
+                        this.toggleStudentSelection(studentId, card);
+                    });
+                });
+            }
+
+            setupEventListeners() {
+                // Comparison mode toggle
+                document.getElementById('comparison-toggle').addEventListener('click', () => {
+                    this.toggleComparisonMode();
+                });
+
+                // Clear selection
+                document.getElementById('clear-selection').addEventListener('click', () => {
+                    this.clearSelection();
+                });
+
+                // Modal close
+                document.getElementById('close-modal').addEventListener('click', () => {
+                    this.closeModal();
+                });
+
+                // Search functionality
+                document.getElementById('student-search').addEventListener('input', (e) => {
+                    this.filterStudents();
+                });
+
+                // Performance filter
+                document.getElementById('performance-filter').addEventListener('change', () => {
+                    this.filterStudents();
+                });
+
+                // Grade filter
+                document.getElementById('grade-filter').addEventListener('change', () => {
+                    this.filterStudents();
+                });
+
+                // Modal backdrop click
+                document.getElementById('student-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'student-modal') {
+                        this.closeModal();
+                    }
+                });
+            }
+
+            toggleComparisonMode() {
+                this.comparisonMode = !this.comparisonMode;
+                const toggleBtn = document.getElementById('comparison-toggle');
+                const grid = document.getElementById('student-grid');
+                const selectBtns = document.querySelectorAll('.select-student-btn');
+
+                if (this.comparisonMode) {
+                    toggleBtn.textContent = 'Disable Comparison Mode';
+                    toggleBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    toggleBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                    grid.classList.add('comparison-mode');
+                    selectBtns.forEach(btn => btn.style.display = 'block');
+                } else {
+                    toggleBtn.textContent = 'Enable Comparison Mode';
+                    toggleBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                    toggleBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    grid.classList.remove('comparison-mode');
+                    selectBtns.forEach(btn => btn.style.display = 'none');
+                    this.clearSelection();
+                }
+            }
+
+            toggleStudentSelection(studentId, cardElement) {
+                const index = this.selectedStudents.indexOf(studentId);
+                
+                if (index > -1) {
+                    this.selectedStudents.splice(index, 1);
+                    cardElement.classList.remove('selected');
+                } else {
+                    if (this.selectedStudents.length < 3) { // Limit to 3 students for comparison
+                        this.selectedStudents.push(studentId);
+                        cardElement.classList.add('selected');
+                    } else {
+                        alert('You can compare up to 3 students at a time.');
+                        return;
+                    }
+                }
+
+                this.updateComparisonPanel();
+                this.updateClearButton();
+            }
+
+            updateComparisonPanel() {
+                const panel = document.getElementById('comparison-panel');
+                const content = document.getElementById('comparison-content');
+
+                if (this.selectedStudents.length === 0) {
+                    panel.classList.add('hidden');
+                    return;
+                }
+
+                panel.classList.remove('hidden');
+                
+                const selectedStudentData = this.selectedStudents.map(id => 
+                    this.students.find(s => s.id === id)
+                );
+
+                content.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-${this.selectedStudents.length} gap-6 mb-6">
+                        ${selectedStudentData.map(student => `
+                            <div class="text-center">
+                                <h4 class="font-semibold text-gray-900 mb-2">${student.name}</h4>
+                                <p class="text-sm text-gray-600 mb-4">${student.id}</p>
+                                <div class="space-y-2">
+                                    <div class="p-2 bg-gray-100 rounded">
+                                        <p class="text-xs text-gray-600">Overall</p>
+                                        <p class="font-bold">${student.overall_score}%</p>
+                                    </div>
+                                    <div class="p-2 bg-blue-100 rounded">
+                                        <p class="text-xs text-blue-600">SIN</p>
+                                        <p class="font-bold category-sin">${student.category_scores.SIN}%</p>
+                                    </div>
+                                    <div class="p-2 bg-green-100 rounded">
+                                        <p class="text-xs text-green-600">EMI</p>
+                                        <p class="font-bold category-emi">${student.category_scores.EMI}%</p>
+                                    </div>
+                                    <div class="p-2 bg-orange-100 rounded">
+                                        <p class="text-xs text-orange-600">DEO</p>
+                                        <p class="font-bold category-deo">${student.category_scores.DEO}%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="comparison-chart" class="chart-container"></div>
+                `;
+
+                if (this.selectedStudents.length > 1) {
+                    this.renderComparisonChart(selectedStudentData);
+                }
+            }
+
+            renderComparisonChart(students) {
+                const chartDom = document.getElementById('comparison-chart');
+                if (!chartDom) return;
+
+                if (this.comparisonChart) {
+                    this.comparisonChart.dispose();
+                }
+
+                this.comparisonChart = echarts.init(chartDom);
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+                    legend: {
+                        data: students.map(s => s.name)
+                    },
+                    radar: {
+                        indicator: [
+                            { name: 'SIN', max: 100 },
+                            { name: 'EMI', max: 100 },
+                            { name: 'DEO', max: 100 },
+                            { name: 'Overall', max: 100 }
+                        ],
+                        radius: '70%'
+                    },
+                    series: [{
+                        name: 'Performance Comparison',
+                        type: 'radar',
+                        data: students.map((student, index) => ({
+                            value: [
+                                student.category_scores.SIN,
+                                student.category_scores.EMI,
+                                student.category_scores.DEO,
+                                student.overall_score
+                            ],
+                            name: student.name,
+                            itemStyle: {
+                                color: ['#2563EB', '#059669', '#EA580C'][index]
+                            }
+                        }))
+                    }]
+                };
+
+                this.comparisonChart.setOption(option);
+            }
+
+            clearSelection() {
+                this.selectedStudents = [];
+                document.querySelectorAll('.student-card.selected').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                this.updateComparisonPanel();
+                this.updateClearButton();
+            }
+
+            updateClearButton() {
+                const clearBtn = document.getElementById('clear-selection');
+                clearBtn.disabled = this.selectedStudents.length === 0;
+            }
+
+            filterStudents() {
+                const searchTerm = document.getElementById('student-search').value.toLowerCase();
+                const performanceFilter = document.getElementById('performance-filter').value;
+                const gradeFilter = document.getElementById('grade-filter').value;
+
+                this.filteredStudents = this.students.filter(student => {
+                    const matchesSearch = student.name.toLowerCase().includes(searchTerm) || 
+                                        student.id.toLowerCase().includes(searchTerm);
+                    
+                    const matchesPerformance = performanceFilter === 'all' || 
+                                             this.getPerformanceLevel(student.overall_score) === performanceFilter;
+                    
+                    const matchesGrade = gradeFilter === 'all' || student.grade_level === gradeFilter;
+
+                    return matchesSearch && matchesPerformance && matchesGrade;
+                });
+
+                this.renderStudentGrid();
+            }
+
+            getPerformanceLevel(score) {
+                if (score >= 90) return 'excellent';
+                if (score >= 80) return 'good';
+                if (score >= 70) return 'average';
+                if (score >= 60) return 'below-average';
+                return 'needs-improvement';
+            }
+
+            showStudentModal(studentId) {
+                const student = this.students.find(s => s.id === studentId);
+                if (!student) return;
+
+                // Populate modal content
+                document.getElementById('modal-student-name').textContent = student.name;
+                document.getElementById('modal-student-info').textContent = `${student.id} • ${student.teacher || 'No Teacher'} • ${student.grade_level || 'Unknown Grade'}`;
+                document.getElementById('modal-overall-score').textContent = `${student.overall_score}%`;
+                document.getElementById('modal-sin-score').textContent = `${student.category_scores.SIN}%`;
+                document.getElementById('modal-emi-score').textContent = `${student.category_scores.EMI}%`;
+                document.getElementById('modal-deo-score').textContent = `${student.category_scores.DEO}%`;
+
+                // Render radar chart
+                this.renderModalRadarChart(student);
+
+                // Render question grid
+                this.renderQuestionGrid(student);
+
+                // Show modal
+                document.getElementById('student-modal').classList.remove('hidden');
+            }
+
+            renderModalRadarChart(student) {
+                const chartDom = document.getElementById('modal-radar-chart');
+                if (!chartDom) return;
+
+                if (this.modalChart) {
+                    this.modalChart.dispose();
+                }
+
+                this.modalChart = echarts.init(chartDom);
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    radar: {
+                        indicator: [
+                            { name: 'SIN', max: 100 },
+                            { name: 'EMI', max: 100 },
+                            { name: 'DEO', max: 100 }
+                        ],
+                        radius: '70%'
+                    },
+                    series: [{
+                        name: 'Performance',
+                        type: 'radar',
+                        data: [{
+                            value: [
+                                student.category_scores.SIN,
+                                student.category_scores.EMI,
+                                student.category_scores.DEO
+                            ],
+                            name: student.name,
+                            areaStyle: {
+                                color: 'rgba(37, 99, 235, 0.2)'
+                            },
+                            lineStyle: {
+                                color: '#2563EB',
+                                width: 2
+                            }
+                        }]
+                    }]
+                };
+
+                this.modalChart.setOption(option);
+            }
+
+            renderQuestionGrid(student) {
+                const grid = document.getElementById('modal-question-grid');
+                if (!grid) return;
+
+                // For demo purposes, create a simple question grid
+                // In a real implementation, this would use the actual response data
+                const questions = Array.from({length: 40}, (_, i) => ({
+                    id: `Q${(i + 1).toString().padStart(3, '0')}`,
+                    correct: Math.random() > 0.3 // 70% correct rate for demo
+                }));
+
+                grid.innerHTML = questions.map(q => `
+                    <div class="aspect-square rounded text-center p-1 text-xs font-medium ${
+                        q.correct ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }">
+                        ${q.id}
+                    </div>
+                `).join('');
+            }
+
+            closeModal() {
+                document.getElementById('student-modal').classList.add('hidden');
+                if (this.modalChart) {
+                    this.modalChart.dispose();
+                    this.modalChart = null;
+                }
+            }
+
+            animateElements() {
+                anime({
+                    targets: '.student-card',
+                    translateY: [20, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(50),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.studentAnalysis = new StudentAnalysisPage();
+        });
+    </script>
+</body>
+</html>

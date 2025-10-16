@@ -1,0 +1,402 @@
+[
+  {
+    "question_id": "Q001",
+    "category": "SIN",
+    "difficulty": "Medium",
+    "points": 3,
+    "correct_count": 62,
+    "total_responses": 100,
+    "success_rate": 62.0,
+    "avg_time_spent": 111.6
+  },
+  {
+    "question_id": "Q002",
+    "category": "SIN",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 49,
+    "total_responses": 100,
+    "success_rate": 49.0,
+    "avg_time_spent": 110.9
+  },
+  {
+    "question_id": "Q003",
+    "category": "SIN",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 59,
+    "total_responses": 100,
+    "success_rate": 59.0,
+    "avg_time_spent": 97.5
+  },
+  {
+    "question_id": "Q004",
+    "category": "SIN",
+    "difficulty": "Easy",
+    "points": 2,
+    "correct_count": 79,
+    "total_responses": 100,
+    "success_rate": 79.0,
+    "avg_time_spent": 104.2
+  },
+  {
+    "question_id": "Q005",
+    "category": "SIN",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 57,
+    "total_responses": 100,
+    "success_rate": 57.0,
+    "avg_time_spent": 100.9
+  },
+  {
+    "question_id": "Q006",
+    "category": "SIN",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 70,
+    "total_responses": 100,
+    "success_rate": 70.0,
+    "avg_time_spent": 107.3
+  },
+  {
+    "question_id": "Q007",
+    "category": "SIN",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 48,
+    "total_responses": 100,
+    "success_rate": 48.0,
+    "avg_time_spent": 104.0
+  },
+  {
+    "question_id": "Q008",
+    "category": "SIN",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 54,
+    "total_responses": 100,
+    "success_rate": 54.0,
+    "avg_time_spent": 100.9
+  },
+  {
+    "question_id": "Q009",
+    "category": "SIN",
+    "difficulty": "Medium",
+    "points": 3,
+    "correct_count": 68,
+    "total_responses": 100,
+    "success_rate": 68.0,
+    "avg_time_spent": 106.4
+  },
+  {
+    "question_id": "Q010",
+    "category": "SIN",
+    "difficulty": "Medium",
+    "points": 3,
+    "correct_count": 67,
+    "total_responses": 100,
+    "success_rate": 67.0,
+    "avg_time_spent": 104.0
+  },
+  {
+    "question_id": "Q011",
+    "category": "SIN",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 45,
+    "total_responses": 100,
+    "success_rate": 45.0,
+    "avg_time_spent": 108.5
+  },
+  {
+    "question_id": "Q012",
+    "category": "SIN",
+    "difficulty": "Easy",
+    "points": 1,
+    "correct_count": 81,
+    "total_responses": 100,
+    "success_rate": 81.0,
+    "avg_time_spent": 112.4
+  },
+  {
+    "question_id": "Q013",
+    "category": "SIN",
+    "difficulty": "Easy",
+    "points": 2,
+    "correct_count": 84,
+    "total_responses": 100,
+    "success_rate": 84.0,
+    "avg_time_spent": 104.5
+  },
+  {
+    "question_id": "Q014",
+    "category": "SIN",
+    "difficulty": "Easy",
+    "points": 1,
+    "correct_count": 81,
+    "total_responses": 100,
+    "success_rate": 81.0,
+    "avg_time_spent": 107.2
+  },
+  {
+    "question_id": "Q015",
+    "category": "EMI",
+    "difficulty": "Hard",
+    "points": 2,
+    "correct_count": 48,
+    "total_responses": 100,
+    "success_rate": 48.0,
+    "avg_time_spent": 101.8
+  },
+  {
+    "question_id": "Q016",
+    "category": "EMI",
+    "difficulty": "Medium",
+    "points": 3,
+    "correct_count": 70,
+    "total_responses": 100,
+    "success_rate": 70.0,
+    "avg_time_spent": 110.6
+  },
+  {
+    "question_id": "Q017",
+    "category": "EMI",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 54,
+    "total_responses": 100,
+    "success_rate": 54.0,
+    "avg_time_spent": 108.5
+  },
+  {
+    "question_id": "Q018",
+    "category": "EMI",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 69,
+    "total_responses": 100,
+    "success_rate": 69.0,
+    "avg_time_spent": 105.6
+  },
+  {
+    "question_id": "Q019",
+    "category": "EMI",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 45,
+    "total_responses": 100,
+    "success_rate": 45.0,
+    "avg_time_spent": 102.5
+  },
+  {
+    "question_id": "Q020",
+    "category": "EMI",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 68,
+    "total_responses": 100,
+    "success_rate": 68.0,
+    "avg_time_spent": 108.5
+  },
+  {
+    "question_id": "Q021",
+    "category": "EMI",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 77,
+    "total_responses": 100,
+    "success_rate": 77.0,
+    "avg_time_spent": 110.7
+  },
+  {
+    "question_id": "Q022",
+    "category": "EMI",
+    "difficulty": "Easy",
+    "points": 2,
+    "correct_count": 85,
+    "total_responses": 100,
+    "success_rate": 85.0,
+    "avg_time_spent": 107.3
+  },
+  {
+    "question_id": "Q023",
+    "category": "EMI",
+    "difficulty": "Medium",
+    "points": 2,
+    "correct_count": 64,
+    "total_responses": 100,
+    "success_rate": 64.0,
+    "avg_time_spent": 102.2
+  },
+  {
+    "question_id": "Q024",
+    "category": "EMI",
+    "difficulty": "Easy",
+    "points": 1,
+    "correct_count": 88,
+    "total_responses": 100,
+    "success_rate": 88.0,
+    "avg_time_spent": 104.0
+  },
+  {
+    "question_id": "Q025",
+    "category": "EMI",
+    "difficulty": "Easy",
+    "points": 3,
+    "correct_count": 83,
+    "total_responses": 100,
+    "success_rate": 83.0,
+    "avg_time_spent": 98.6
+  },
+  {
+    "question_id": "Q026",
+    "category": "EMI",
+    "difficulty": "Easy",
+    "points": 2,
+    "correct_count": 83,
+    "total_responses": 100,
+    "success_rate": 83.0,
+    "avg_time_spent": 104.3
+  },
+  {
+    "question_id": "Q027",
+    "category": "EMI",
+    "difficulty": "Medium",
+    "points": 2,
+    "correct_count": 67,
+    "total_responses": 100,
+    "success_rate": 67.0,
+    "avg_time_spent": 113.5
+  },
+  {
+    "question_id": "Q028",
+    "category": "DEO",
+    "difficulty": "Easy",
+    "points": 2,
+    "correct_count": 86,
+    "total_responses": 100,
+    "success_rate": 86.0,
+    "avg_time_spent": 110.6
+  },
+  {
+    "question_id": "Q029",
+    "category": "DEO",
+    "difficulty": "Medium",
+    "points": 3,
+    "correct_count": 66,
+    "total_responses": 100,
+    "success_rate": 66.0,
+    "avg_time_spent": 114.0
+  },
+  {
+    "question_id": "Q030",
+    "category": "DEO",
+    "difficulty": "Hard",
+    "points": 2,
+    "correct_count": 46,
+    "total_responses": 100,
+    "success_rate": 46.0,
+    "avg_time_spent": 103.4
+  },
+  {
+    "question_id": "Q031",
+    "category": "DEO",
+    "difficulty": "Hard",
+    "points": 3,
+    "correct_count": 59,
+    "total_responses": 100,
+    "success_rate": 59.0,
+    "avg_time_spent": 99.2
+  },
+  {
+    "question_id": "Q032",
+    "category": "DEO",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 69,
+    "total_responses": 100,
+    "success_rate": 69.0,
+    "avg_time_spent": 107.9
+  },
+  {
+    "question_id": "Q033",
+    "category": "DEO",
+    "difficulty": "Easy",
+    "points": 2,
+    "correct_count": 87,
+    "total_responses": 100,
+    "success_rate": 87.0,
+    "avg_time_spent": 109.6
+  },
+  {
+    "question_id": "Q034",
+    "category": "DEO",
+    "difficulty": "Easy",
+    "points": 3,
+    "correct_count": 84,
+    "total_responses": 100,
+    "success_rate": 84.0,
+    "avg_time_spent": 107.8
+  },
+  {
+    "question_id": "Q035",
+    "category": "DEO",
+    "difficulty": "Medium",
+    "points": 1,
+    "correct_count": 63,
+    "total_responses": 100,
+    "success_rate": 63.0,
+    "avg_time_spent": 103.4
+  },
+  {
+    "question_id": "Q036",
+    "category": "DEO",
+    "difficulty": "Easy",
+    "points": 3,
+    "correct_count": 85,
+    "total_responses": 100,
+    "success_rate": 85.0,
+    "avg_time_spent": 97.6
+  },
+  {
+    "question_id": "Q037",
+    "category": "DEO",
+    "difficulty": "Medium",
+    "points": 2,
+    "correct_count": 68,
+    "total_responses": 100,
+    "success_rate": 68.0,
+    "avg_time_spent": 103.9
+  },
+  {
+    "question_id": "Q038",
+    "category": "DEO",
+    "difficulty": "Hard",
+    "points": 2,
+    "correct_count": 48,
+    "total_responses": 100,
+    "success_rate": 48.0,
+    "avg_time_spent": 104.8
+  },
+  {
+    "question_id": "Q039",
+    "category": "DEO",
+    "difficulty": "Medium",
+    "points": 3,
+    "correct_count": 61,
+    "total_responses": 100,
+    "success_rate": 61.0,
+    "avg_time_spent": 112.1
+  },
+  {
+    "question_id": "Q040",
+    "category": "DEO",
+    "difficulty": "Hard",
+    "points": 1,
+    "correct_count": 49,
+    "total_responses": 100,
+    "success_rate": 49.0,
+    "avg_time_spent": 109.1
+  }
+]

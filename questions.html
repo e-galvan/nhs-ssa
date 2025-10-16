@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Analysis - Student Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .question-card { transition: all 0.3s ease; }
+        .question-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .category-sin { color: #2563EB; }
+        .category-emi { color: #059669; }
+        .category-deo { color: #EA580C; }
+        .chart-container { min-height: 400px; }
+        .difficulty-easy { background-color: #D1FAE5; color: #065F46; }
+        .difficulty-medium { background-color: #FEF3C7; color: #92400E; }
+        .difficulty-hard { background-color: #FEE2E2; color: #991B1B; }
+        .success-excellent { background-color: #10B981; color: white; }
+        .success-good { background-color: #F59E0B; color: white; }
+        .success-poor { background-color: #EF4444; color: white; }
+        .question-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem; }
+        .question-cell { aspect-ratio: 1; cursor: pointer; transition: all 0.2s ease; }
+        .question-cell:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Student Analytics</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-gray-900 transition-colors">Dashboard</a>
+                    <a href="students.html" class="text-gray-600 hover:text-gray-900 transition-colors">Students</a>
+                    <a href="questions.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Questions</a>
+                    <a href="import.html" class="text-gray-600 hover:text-gray-900 transition-colors">Import Data</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Question Analysis</h1>
+                    <p class="text-gray-600 mt-2">Detailed analysis of individual question performance and difficulty assessment</p>
+                </div>
+                <div class="flex space-x-4">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-gray-900" id="avg-success-rate">68.5%</p>
+                        <p class="text-sm text-gray-600">Avg Success Rate</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-gray-900" id="most-difficult">Q002</p>
+                        <p class="text-sm text-gray-600">Most Difficult</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Filters -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Question Filters</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                
+                <!-- Category Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select id="category-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all">All Categories</option>
+                        <option value="SIN">SIN</option>
+                        <option value="EMI">EMI</option>
+                        <option value="DEO">DEO</option>
+                    </select>
+                </div>
+
+                <!-- Difficulty Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty</label>
+                    <select id="difficulty-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all">All Levels</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+
+                <!-- Success Rate Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Success Rate</label>
+                    <select id="success-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all">All Rates</option>
+                        <option value="high">High (80%+)</option>
+                        <option value="medium">Medium (40-79%)</option>
+                        <option value="low">Low (<40%)</option>
+                    </select>
+                </div>
+
+                <!-- Points Filter -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Point Value</label>
+                    <select id="points-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="all">All Values</option>
+                        <option value="1">1 Point</option>
+                        <option value="2">2 Points</option>
+                        <option value="3">3 Points</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Overview Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            
+            <!-- Category Performance -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Performance by Category</h3>
+                <div id="category-performance-chart" class="chart-container"></div>
+            </div>
+
+            <!-- Difficulty Distribution -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Difficulty Distribution</h3>
+                <div id="difficulty-distribution-chart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- Success Rate Trend -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Question Success Rate Trend</h3>
+            <div id="success-trend-chart" class="chart-container"></div>
+        </div>
+
+        <!-- Question Grid -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold text-gray-900">Question Performance Grid</h3>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-red-500 rounded"></div>
+                        <span class="text-sm text-gray-600">Low (<40%)</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-yellow-500 rounded"></div>
+                        <span class="text-sm text-gray-600">Medium (40-79%)</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-green-500 rounded"></div>
+                        <span class="text-sm text-gray-600">High (80%+)</span>
+                    </div>
+                </div>
+            </div>
+            <div id="question-grid" class="question-grid">
+                <!-- Question cards will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Question Detail Modal -->
+        <div id="question-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="bg-white rounded-lg max-w-4xl w-full max-h-screen overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h2 id="modal-question-id" class="text-2xl font-bold text-gray-900"></h2>
+                                <p id="modal-question-category" class="text-lg text-gray-600 mt-1"></p>
+                            </div>
+                            <button id="close-question-modal" class="text-gray-400 hover:text-gray-600">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Question Metrics -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                                <p class="text-sm text-gray-600">Success Rate</p>
+                                <p id="modal-success-rate" class="text-3xl font-bold text-gray-900"></p>
+                            </div>
+                            <div class="text-center p-4 bg-blue-50 rounded-lg">
+                                <p class="text-sm text-blue-600">Difficulty</p>
+                                <p id="modal-difficulty" class="text-3xl font-bold category-sin"></p>
+                            </div>
+                            <div class="text-center p-4 bg-green-50 rounded-lg">
+                                <p class="text-sm text-green-600">Points</p>
+                                <p id="modal-points" class="text-3xl font-bold category-emi"></p>
+                            </div>
+                            <div class="text-center p-4 bg-orange-50 rounded-lg">
+                                <p class="text-sm text-orange-600">Avg Time</p>
+                                <p id="modal-avg-time" class="text-3xl font-bold category-deo"></p>
+                            </div>
+                        </div>
+
+                        <!-- Question Performance Chart -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Student Performance Distribution</h3>
+                            <div id="modal-performance-chart" class="chart-container"></div>
+                        </div>
+
+                        <!-- Question Analysis -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Question Analysis</h3>
+                            <div id="modal-analysis-content" class="space-y-4">
+                                <!-- Analysis content will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-gray-600">
+                <p>&copy; 2024 Student Analytics Dashboard. Educational Data Analysis Platform.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Question Analysis Page JavaScript
+        class QuestionAnalysisPage {
+            constructor() {
+                this.questions = [];
+                this.questionPerformance = [];
+                this.filteredQuestions = [];
+                this.charts = {};
+                
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await this.loadData();
+                    this.initializeCharts();
+                    this.renderQuestionGrid();
+                    this.setupEventListeners();
+                    this.animateElements();
+                } catch (error) {
+                    console.error('Failed to initialize question analysis:', error);
+                }
+            }
+
+            async loadData() {
+                try {
+                    const [questionsRes, performanceRes] = await Promise.all([
+                        fetch('questions.json'),
+                        fetch('question_performance.json')
+                    ]);
+
+                    this.questions = await questionsRes.json();
+                    this.questionPerformance = await performanceRes.json();
+                    this.filteredQuestions = [...this.questionPerformance];
+
+                    console.log('Question data loaded:', {
+                        questions: this.questions.length,
+                        performance: this.questionPerformance.length
+                    });
+                } catch (error) {
+                    console.error('Error loading question data:', error);
+                    this.loadFallbackData();
+                }
+            }
+
+            loadFallbackData() {
+                // Generate fallback question data
+                const categories = ['SIN', 'EMI', 'DEO'];
+                const difficulties = ['Easy', 'Medium', 'Hard'];
+                
+                this.questions = Array.from({length: 40}, (_, i) => ({
+                    id: `Q${(i + 1).toString().padStart(3, '0')}`,
+                    category: categories[Math.floor(i / 14) % 3],
+                    difficulty: difficulties[Math.floor(Math.random() * 3)],
+                    points: Math.floor(Math.random() * 3) + 1,
+                    description: `Question ${i + 1}`
+                }));
+
+                this.questionPerformance = this.questions.map(q => ({
+                    question_id: q.id,
+                    category: q.category,
+                    difficulty: q.difficulty,
+                    points: q.points,
+                    correct_count: Math.floor(Math.random() * 60) + 20,
+                    total_responses: 100,
+                    success_rate: Math.floor(Math.random() * 60) + 20,
+                    avg_time_spent: Math.floor(Math.random() * 120) + 60
+                }));
+
+                this.filteredQuestions = [...this.questionPerformance];
+            }
+
+            initializeCharts() {
+                this.initCategoryPerformanceChart();
+                this.initDifficultyDistributionChart();
+                this.initSuccessTrendChart();
+            }
+
+            initCategoryPerformanceChart() {
+                const chartDom = document.getElementById('category-performance-chart');
+                if (!chartDom) return;
+
+                this.charts.category = echarts.init(chartDom);
+                
+                const categoryData = this.getCategoryPerformanceData();
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{b}: {c}%'
+                    },
+                    series: [{
+                        type: 'pie',
+                        radius: '70%',
+                        data: categoryData,
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        },
+                        label: {
+                            formatter: '{b}\n{c}%'
+                        }
+                    }]
+                };
+
+                this.charts.category.setOption(option);
+            }
+
+            initDifficultyDistributionChart() {
+                const chartDom = document.getElementById('difficulty-distribution-chart');
+                if (!chartDom) return;
+
+                this.charts.difficulty = echarts.init(chartDom);
+                
+                const difficultyData = this.getDifficultyDistributionData();
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: '{b}: {c} questions'
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: difficultyData.difficulties,
+                        axisLabel: {
+                            color: '#6B7280'
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: 'Number of Questions',
+                        axisLabel: {
+                            color: '#6B7280'
+                        }
+                    },
+                    series: [{
+                        data: difficultyData.counts,
+                        type: 'bar',
+                        itemStyle: {
+                            color: '#059669',
+                            borderRadius: [4, 4, 0, 0]
+                        }
+                    }]
+                };
+
+                this.charts.difficulty.setOption(option);
+            }
+
+            initSuccessTrendChart() {
+                const chartDom = document.getElementById('success-trend-chart');
+                if (!chartDom) return;
+
+                this.charts.trend = echarts.init(chartDom);
+                
+                const trendData = this.getSuccessTrendData();
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: 'Q{value}: {c}%'
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: trendData.questions,
+                        axisLabel: {
+                            color: '#6B7280',
+                            interval: 4
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: 'Success Rate (%)',
+                        max: 100,
+                        axisLabel: {
+                            color: '#6B7280',
+                            formatter: '{value}%'
+                        }
+                    },
+                    series: [{
+                        data: trendData.rates,
+                        type: 'line',
+                        smooth: true,
+                        itemStyle: {
+                            color: '#2563EB'
+                        },
+                        lineStyle: {
+                            color: '#2563EB',
+                            width: 2
+                        },
+                        areaStyle: {
+                            color: 'rgba(37, 99, 235, 0.1)'
+                        }
+                    }]
+                };
+
+                this.charts.trend.setOption(option);
+            }
+
+            getCategoryPerformanceData() {
+                const categories = ['SIN', 'EMI', 'DEO'];
+                const colors = ['#2563EB', '#059669', '#EA580C'];
+                
+                return categories.map((category, index) => {
+                    const categoryQuestions = this.questionPerformance.filter(q => q.category === category);
+                    const avgSuccess = categoryQuestions.length > 0 ? 
+                        categoryQuestions.reduce((sum, q) => sum + q.success_rate, 0) / categoryQuestions.length : 0;
+                    
+                    return {
+                        name: category,
+                        value: Math.round(avgSuccess),
+                        itemStyle: { color: colors[index] }
+                    };
+                });
+            }
+
+            getDifficultyDistributionData() {
+                const difficulties = ['Easy', 'Medium', 'Hard'];
+                const counts = difficulties.map(diff => 
+                    this.questionPerformance.filter(q => q.difficulty === diff).length
+                );
+                
+                return { difficulties, counts };
+            }
+
+            getSuccessTrendData() {
+                const questions = this.questionPerformance.map((q, i) => i + 1);
+                const rates = this.questionPerformance.map(q => q.success_rate);
+                
+                return { questions, rates };
+            }
+
+            renderQuestionGrid() {
+                const grid = document.getElementById('question-grid');
+                if (!grid) return;
+
+                grid.innerHTML = this.filteredQuestions.map(question => {
+                    const successClass = this.getSuccessRateClass(question.success_rate);
+                    const categoryClass = this.getCategoryClass(question.category);
+                    
+                    return `
+                        <div class="question-card bg-white rounded-lg shadow-sm p-4 border-2 border-transparent cursor-pointer hover:border-gray-300" 
+                             data-question-id="${question.question_id}">
+                            <div class="text-center">
+                                <h3 class="font-semibold text-gray-900 mb-2">${question.question_id}</h3>
+                                <div class="space-y-2">
+                                    <div class="text-sm ${categoryClass} font-medium">
+                                        ${question.category}
+                                    </div>
+                                    <div class="text-xs px-2 py-1 rounded difficulty-${question.difficulty.toLowerCase()}">
+                                        ${question.difficulty}
+                                    </div>
+                                    <div class="text-lg font-bold ${successClass}">
+                                        ${question.success_rate}%
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        ${question.points} pts
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                this.setupQuestionCardListeners();
+            }
+
+            getSuccessRateClass(rate) {
+                if (rate >= 80) return 'success-excellent';
+                if (rate >= 40) return 'success-good';
+                return 'success-poor';
+            }
+
+            getCategoryClass(category) {
+                const classes = {
+                    'SIN': 'category-sin',
+                    'EMI': 'category-emi',
+                    'DEO': 'category-deo'
+                };
+                return classes[category] || 'text-gray-600';
+            }
+
+            setupQuestionCardListeners() {
+                document.querySelectorAll('.question-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const questionId = e.currentTarget.dataset.questionId;
+                        this.showQuestionModal(questionId);
+                    });
+                });
+            }
+
+            showQuestionModal(questionId) {
+                const question = this.questionPerformance.find(q => q.question_id === questionId);
+                if (!question) return;
+
+                // Populate modal content
+                document.getElementById('modal-question-id').textContent = question.question_id;
+                document.getElementById('modal-question-category').textContent = `${question.category} Category • ${question.difficulty} Difficulty`;
+                document.getElementById('modal-success-rate').textContent = `${question.success_rate}%`;
+                document.getElementById('modal-difficulty').textContent = question.difficulty;
+                document.getElementById('modal-points').textContent = question.points;
+                document.getElementById('modal-avg-time').textContent = `${Math.round(question.avg_time_spent)}s`;
+
+                // Render performance chart
+                this.renderModalPerformanceChart(question);
+
+                // Generate analysis content
+                this.generateAnalysisContent(question);
+
+                // Show modal
+                document.getElementById('question-modal').classList.remove('hidden');
+            }
+
+            renderModalPerformanceChart(question) {
+                const chartDom = document.getElementById('modal-performance-chart');
+                if (!chartDom) return;
+
+                if (this.modalChart) {
+                    this.modalChart.dispose();
+                }
+
+                this.modalChart = echarts.init(chartDom);
+                
+                const correctCount = question.correct_count;
+                const incorrectCount = question.total_responses - correctCount;
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{b}: {c} ({d}%)'
+                    },
+                    series: [{
+                        type: 'pie',
+                        radius: '70%',
+                        data: [
+                            { 
+                                value: correctCount, 
+                                name: 'Correct',
+                                itemStyle: { color: '#10B981' }
+                            },
+                            { 
+                                value: incorrectCount, 
+                                name: 'Incorrect',
+                                itemStyle: { color: '#EF4444' }
+                            }
+                        ],
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }]
+                };
+
+                this.modalChart.setOption(option);
+            }
+
+            generateAnalysisContent(question) {
+                const content = document.getElementById('modal-analysis-content');
+                if (!content) return;
+
+                const analysis = this.analyzeQuestion(question);
+                
+                content.innerHTML = `
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <h4 class="font-medium text-blue-900 mb-2">Question Assessment</h4>
+                        <p class="text-blue-700 text-sm">${analysis.assessment}</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <h4 class="font-medium text-green-900 mb-2">Recommendations</h4>
+                        <p class="text-green-700 text-sm">${analysis.recommendations}</p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-lg">
+                        <h4 class="font-medium text-purple-900 mb-2">Teaching Insights</h4>
+                        <p class="text-purple-700 text-sm">${analysis.insights}</p>
+                    </div>
+                `;
+            }
+
+            analyzeQuestion(question) {
+                let assessment, recommendations, insights;
+
+                if (question.success_rate >= 80) {
+                    assessment = `This question has a high success rate (${question.success_rate}%), indicating that most students understand the concept well.`;
+                    recommendations = `Consider using this question as a positive example when teaching similar concepts. Students can help explain their reasoning to peers.`;
+                    insights = `The high success rate suggests effective prior instruction. This question could serve as a confidence builder.`;
+                } else if (question.success_rate >= 40) {
+                    assessment = `This question has a moderate success rate (${question.success_rate}%), suggesting some students may need additional support with this concept.`;
+                    recommendations = `Review the underlying concepts and consider providing additional practice problems. Small group instruction might be beneficial.`;
+                    insights = `This question effectively differentiates between students who have mastered the concept and those who need more practice.`;
+                } else {
+                    assessment = `This question has a low success rate (${question.success_rate}%), indicating that the concept is challenging for most students.`;
+                    recommendations = `Consider reteaching the underlying concepts with different approaches. Break down the problem into smaller, more manageable steps.`;
+                    insights = `This question may be testing multiple concepts simultaneously. Consider whether the difficulty stems from content complexity or question design.`;
+                }
+
+                if (question.difficulty === 'Hard' && question.success_rate < 50) {
+                    assessment += ` The difficulty level appears appropriate for the observed performance.`;
+                } else if (question.difficulty === 'Easy' && question.success_rate < 70) {
+                    assessment += ` The low success rate on an "Easy" question suggests possible issues with question clarity or prerequisite knowledge.`;
+                }
+
+                return { assessment, recommendations, insights };
+            }
+
+            setupEventListeners() {
+                // Filter change listeners
+                ['category-filter', 'difficulty-filter', 'success-filter', 'points-filter'].forEach(id => {
+                    document.getElementById(id).addEventListener('change', () => {
+                        this.filterQuestions();
+                    });
+                });
+
+                // Modal close
+                document.getElementById('close-question-modal').addEventListener('click', () => {
+                    this.closeModal();
+                });
+
+                // Modal backdrop click
+                document.getElementById('question-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'question-modal') {
+                        this.closeModal();
+                    }
+                });
+
+                // Window resize
+                window.addEventListener('resize', () => {
+                    Object.values(this.charts).forEach(chart => {
+                        if (chart && chart.resize) {
+                            chart.resize();
+                        }
+                    });
+                    if (this.modalChart && this.modalChart.resize) {
+                        this.modalChart.resize();
+                    }
+                });
+            }
+
+            filterQuestions() {
+                const categoryFilter = document.getElementById('category-filter').value;
+                const difficultyFilter = document.getElementById('difficulty-filter').value;
+                const successFilter = document.getElementById('success-filter').value;
+                const pointsFilter = document.getElementById('points-filter').value;
+
+                this.filteredQuestions = this.questionPerformance.filter(question => {
+                    const matchesCategory = categoryFilter === 'all' || question.category === categoryFilter;
+                    const matchesDifficulty = difficultyFilter === 'all' || question.difficulty === difficultyFilter;
+                    const matchesPoints = pointsFilter === 'all' || question.points.toString() === pointsFilter;
+                    
+                    let matchesSuccess = true;
+                    if (successFilter === 'high') {
+                        matchesSuccess = question.success_rate >= 80;
+                    } else if (successFilter === 'medium') {
+                        matchesSuccess = question.success_rate >= 40 && question.success_rate < 80;
+                    } else if (successFilter === 'low') {
+                        matchesSuccess = question.success_rate < 40;
+                    }
+
+                    return matchesCategory && matchesDifficulty && matchesSuccess && matchesPoints;
+                });
+
+                this.renderQuestionGrid();
+            }
+
+            closeModal() {
+                document.getElementById('question-modal').classList.add('hidden');
+                if (this.modalChart) {
+                    this.modalChart.dispose();
+                    this.modalChart = null;
+                }
+            }
+
+            animateElements() {
+                anime({
+                    targets: '.question-card',
+                    translateY: [20, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(30),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.questionAnalysis = new QuestionAnalysisPage();
+        });
+    </script>
+</body>
+</html>

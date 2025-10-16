@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Data - Student Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .upload-area { 
+            border: 2px dashed #D1D5DB; 
+            transition: all 0.3s ease;
+        }
+        .upload-area.dragover { 
+            border-color: #2563EB; 
+            background-color: #EFF6FF;
+        }
+        .csv-preview { 
+            max-height: 400px; 
+            overflow-y: auto;
+        }
+        .sample-data { 
+            background-color: #F9FAFB;
+            border: 1px solid #E5E7EB;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Student Analytics</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-gray-900 transition-colors">Dashboard</a>
+                    <a href="students.html" class="text-gray-600 hover:text-gray-900 transition-colors">Students</a>
+                    <a href="questions.html" class="text-gray-600 hover:text-gray-900 transition-colors">Questions</a>
+                    <a href="import.html" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">Import Data</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-gray-900">Import Your Data</h1>
+                <p class="text-gray-600 mt-2">Upload your CSV files to analyze your own student test data</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Import Options -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            
+            <!-- File Upload -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Upload CSV Files</h2>
+                
+                <!-- Combined Students & Responses CSV Upload -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Student Responses Data (Required)</label>
+                    <div class="upload-area rounded-lg p-6 text-center" id="combined-upload">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <p class="text-gray-600 mb-2">Drop student_responses.csv here or click to upload</p>
+                        <p class="text-xs text-gray-500">Must contain: student_id, name, teacher, Q1, Q2, Q3... (true/false for each question)</p>
+                        <input type="file" id="combined-file" accept=".csv" class="hidden">
+                    </div>
+                    <div id="combined-filename" class="mt-2 text-sm text-gray-600"></div>
+                </div>
+
+                <!-- Questions CSV Upload -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Questions Data (Required)</label>
+                    <div class="upload-area rounded-lg p-6 text-center" id="questions-upload">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <p class="text-gray-600 mb-2">Drop questions.csv here or click to upload</p>
+                        <p class="text-xs text-gray-500">Must contain: question_id, category (SIN/EMI/DEO)</p>
+                        <input type="file" id="questions-file" accept=".csv" class="hidden">
+                    </div>
+                    <div id="questions-filename" class="mt-2 text-sm text-gray-600"></div>
+                </div>
+
+                <!-- Import Button -->
+                <button id="import-btn" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+                    Import Data
+                </button>
+            </div>
+
+            <!-- CSV Format Guide -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">CSV Format Guide</h2>
+                
+                <!-- Combined CSV Format -->
+                <div class="mb-6">
+                    <h3 class="font-medium text-gray-900 mb-2">Student Responses CSV Format</h3>
+                    <div class="sample-data rounded-lg p-4 text-xs font-mono">
+                        student_id,name,teacher,Q1,Q2,Q3,Q4,Q5...<br>
+                        STU001,John Smith,Ms. Johnson,true,false,true,true,false...<br>
+                        STU002,Jane Doe,Ms. Johnson,false,true,true,false,true...<br>
+                        STU003,Mike Wilson,Mr. Brown,true,true,false,true,false...
+                    </div>
+                </div>
+
+                <!-- Questions CSV Format -->
+                <div class="mb-6">
+                    <h3 class="font-medium text-gray-900 mb-2">Questions CSV Format</h3>
+                    <div class="sample-data rounded-lg p-4 text-xs font-mono">
+                        question_id,category<br>
+                        Q1,SIN<br>
+                        Q2,EMI<br>
+                        Q3,DEO<br>
+                        Q4,SIN<br>
+                        Q5,EMI
+                    </div>
+                </div>
+
+                <!-- Important Notes -->
+                <div>
+                    <h3 class="font-medium text-gray-900 mb-2">Important Notes</h3>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li><strong>Student ID:</strong> Unique identifier for each student</li>
+                        <li><strong>Teacher:</strong> Can have multiple teachers in the same file</li>
+                        <li><strong>Question Columns:</strong> Use Q1, Q2, Q3... format (case-sensitive)</li>
+                        <li><strong>True/False:</strong> Use lowercase "true" or "false" for responses</li>
+                        <li><strong>Categories:</strong> SIN, EMI, or DEO for question classification</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Status -->
+        <div id="import-status" class="bg-white rounded-lg shadow-sm p-6 hidden">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Import Status</h3>
+            <div id="status-content">
+                <!-- Status messages will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Data Preview -->
+        <div id="data-preview" class="bg-white rounded-lg shadow-sm p-6 hidden">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Data Preview</h3>
+            <div class="csv-preview">
+                <table id="preview-table" class="min-w-full divide-y divide-gray-200">
+                    <!-- Table content will be populated by JavaScript -->
+                </table>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="action-buttons" class="flex justify-center space-x-4 mt-8 hidden">
+            <a href="index.html" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                View Dashboard
+            </a>
+            <button id="download-template" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                Download Templates
+            </button>
+        </div>
+
+        <!-- Teacher Filter Option -->
+        <div id="teacher-filter-section" class="bg-white rounded-lg shadow-sm p-6 mt-8 hidden">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Teacher Filter</h3>
+            <p class="text-gray-600 mb-4">Select which teacher's data to display in the dashboard:</p>
+            <select id="teacher-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <option value="all">All Teachers</option>
+            </select>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-gray-600">
+                <p>&copy; 2024 Student Analytics Dashboard. Educational Data Analysis Platform.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // CSV Import Functionality
+        class CSVImporter {
+            constructor() {
+                this.files = {
+                    combined: null,
+                    questions: null
+                };
+                this.data = {
+                    students: [],
+                    questions: [],
+                    responses: []
+                };
+                this.teachers = new Set();
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.animateElements();
+            }
+
+            setupEventListeners() {
+                // File upload handlers
+                this.setupFileUpload('combined');
+                this.setupFileUpload('questions');
+
+                // Import button
+                document.getElementById('import-btn').addEventListener('click', () => {
+                    this.importData();
+                });
+
+                // Download template button
+                document.getElementById('download-template').addEventListener('click', () => {
+                    this.downloadTemplates();
+                });
+
+                // Teacher filter
+                document.getElementById('teacher-select').addEventListener('change', (e) => {
+                    this.filterByTeacher(e.target.value);
+                });
+            }
+
+            setupFileUpload(type) {
+                const uploadArea = document.getElementById(`${type}-upload`);
+                const fileInput = document.getElementById(`${type}-file`);
+                const filenameDisplay = document.getElementById(`${type}-filename`);
+
+                // Click to upload
+                uploadArea.addEventListener('click', () => {
+                    fileInput.click();
+                });
+
+                // File selection
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        this.files[type] = file;
+                        filenameDisplay.textContent = `Selected: ${file.name}`;
+                        this.updateImportButton();
+                    }
+                });
+
+                // Drag and drop
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type === 'text/csv') {
+                        this.files[type] = file;
+                        filenameDisplay.textContent = `Selected: ${file.name}`;
+                        this.updateImportButton();
+                    }
+                });
+            }
+
+            updateImportButton() {
+                const importBtn = document.getElementById('import-btn');
+                const allFilesSelected = this.files.combined && this.files.questions;
+                
+                importBtn.disabled = !allFilesSelected;
+                if (allFilesSelected) {
+                    importBtn.textContent = 'Import Data';
+                } else {
+                    importBtn.textContent = 'Please select all required files';
+                }
+            }
+
+            async importData() {
+                this.showImportStatus('Processing CSV files...', 'info');
+                
+                try {
+                    // Parse both CSV files
+                    await Promise.all([
+                        this.parseCombinedCSV(),
+                        this.parseQuestionsCSV()
+                    ]);
+
+                    this.showImportStatus('Validating data...', 'info');
+                    
+                    // Validate data
+                    if (!this.validateData()) {
+                        return;
+                    }
+
+                    this.showImportStatus('Processing responses...', 'info');
+                    
+                    // Process the data to generate performance metrics
+                    this.processData();
+
+                    this.showImportStatus('Saving data...', 'info');
+                    
+                    // Save to localStorage
+                    this.saveData();
+
+                    this.showImportStatus('Data imported successfully!', 'success');
+                    this.showDataPreview();
+                    this.showActionButtons();
+                    this.showTeacherFilter();
+
+                } catch (error) {
+                    console.error('Import error:', error);
+                    this.showImportStatus(`Import failed: ${error.message}`, 'error');
+                }
+            }
+
+            async parseCombinedCSV() {
+                return new Promise((resolve, reject) => {
+                    const file = this.files.combined;
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        try {
+                            const csv = e.target.result;
+                            const lines = csv.split('\n').filter(line => line.trim());
+                            const headers = lines[0].split(',').map(h => h.trim());
+                            
+                            // Find question columns (Q1, Q2, Q3, etc.)
+                            const questionColumns = headers.filter(h => h.match(/^Q\d+$/));
+                            
+                            // Process each student row
+                            this.data.students = [];
+                            this.data.responses = [];
+                            
+                            lines.slice(1).forEach(line => {
+                                const values = line.split(',').map(v => v.trim());
+                                if (values.length >= 3) { // At least student_id, name, teacher
+                                    const student = {
+                                        student_id: values[0],
+                                        name: values[1],
+                                        teacher: values[2],
+                                        grade_level: 'Unknown',
+                                        age: 16
+                                    };
+                                    
+                                    this.data.students.push(student);
+                                    this.teachers.add(student.teacher);
+                                    
+                                    // Process responses for each question
+                                    questionColumns.forEach((questionCol, index) => {
+                                        const responseIndex = headers.indexOf(questionCol);
+                                        if (responseIndex < values.length) {
+                                            const response = {
+                                                student_id: values[0],
+                                                question_id: questionCol,
+                                                is_correct: values[responseIndex].toLowerCase() === 'true',
+                                                points_earned: values[responseIndex].toLowerCase() === 'true' ? 1 : 0,
+                                                time_spent: Math.floor(Math.random() * 120) + 30 // Random time for demo
+                                            };
+                                            this.data.responses.push(response);
+                                        }
+                                    });
+                                }
+                            });
+                            
+                            resolve();
+                        } catch (error) {
+                            reject(new Error(`Failed to parse combined CSV: ${error.message}`));
+                        }
+                    };
+                    
+                    reader.onerror = () => {
+                        reject(new Error('Failed to read combined CSV'));
+                    };
+                    
+                    reader.readAsText(file);
+                });
+            }
+
+            async parseQuestionsCSV() {
+                return new Promise((resolve, reject) => {
+                    const file = this.files.questions;
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        try {
+                            const csv = e.target.result;
+                            const lines = csv.split('\n').filter(line => line.trim());
+                            
+                            this.data.questions = lines.slice(1).map(line => {
+                                const values = line.split(',').map(v => v.trim());
+                                return {
+                                    question_id: values[0],
+                                    category: values[1],
+                                    difficulty: 'Medium', // Default
+                                    points: 1, // Default
+                                    description: `${values[0]} - ${values[1]}`
+                                };
+                            });
+                            
+                            resolve();
+                        } catch (error) {
+                            reject(new Error(`Failed to parse questions CSV: ${error.message}`));
+                        }
+                    };
+                    
+                    reader.onerror = () => {
+                        reject(new Error('Failed to read questions CSV'));
+                    };
+                    
+                    reader.readAsText(file);
+                });
+            }
+
+            validateData() {
+                // Validate students data
+                if (this.data.students.length === 0) {
+                    this.showImportStatus('No student data found in combined CSV', 'error');
+                    return false;
+                }
+
+                // Validate questions data
+                if (this.data.questions.length === 0) {
+                    this.showImportStatus('Questions CSV is empty', 'error');
+                    return false;
+                }
+
+                // Check if question responses match available questions
+                const availableQuestions = new Set(this.data.questions.map(q => q.question_id));
+                const responseQuestions = new Set(this.data.responses.map(r => r.question_id));
+                
+                const unmatchedResponses = Array.from(responseQuestions).filter(q => !availableQuestions.has(q));
+                if (unmatchedResponses.length > 0) {
+                    console.warn(`Unmatched question responses: ${unmatchedResponses.join(', ')}`);
+                }
+
+                return true;
+            }
+
+            processData() {
+                // Calculate student performance
+                const studentPerformance = {};
+                
+                this.data.students.forEach(student => {
+                    const studentResponses = this.data.responses.filter(r => r.student_id === student.student_id);
+                    
+                    studentPerformance[student.student_id] = {
+                        ...student,
+                        responses: studentResponses,
+                        overall_score: 0,
+                        category_scores: { SIN: 0, EMI: 0, DEO: 0 }
+                    };
+                });
+
+                // Calculate performance metrics
+                Object.keys(studentPerformance).forEach(studentId => {
+                    const student = studentPerformance[studentId];
+                    const responses = student.responses;
+                    
+                    if (responses.length > 0) {
+                        const correctResponses = responses.filter(r => r.is_correct);
+                        student.overall_score = Math.round((correctResponses.length / responses.length) * 100);
+                        
+                        // Calculate category scores
+                        const categoryTotals = { SIN: 0, EMI: 0, DEO: 0 };
+                        const categoryCorrect = { SIN: 0, EMI: 0, DEO: 0 };
+                        
+                        responses.forEach(response => {
+                            const question = this.data.questions.find(q => q.question_id === response.question_id);
+                            if (question) {
+                                categoryTotals[question.category]++;
+                                if (response.is_correct) {
+                                    categoryCorrect[question.category]++;
+                                }
+                            }
+                        });
+                        
+                        Object.keys(categoryTotals).forEach(category => {
+                            if (categoryTotals[category] > 0) {
+                                student.category_scores[category] = Math.round((categoryCorrect[category] / categoryTotals[category]) * 100);
+                            }
+                        });
+                    }
+                });
+
+                // Convert to array format
+                this.processedStudents = Object.values(studentPerformance);
+                
+                // Process question performance
+                this.processedQuestions = this.data.questions.map(question => {
+                    const questionResponses = this.data.responses.filter(r => r.question_id === question.question_id);
+                    const correctCount = questionResponses.filter(r => r.is_correct).length;
+                    
+                    return {
+                        ...question,
+                        correct_count: correctCount,
+                        total_responses: questionResponses.length,
+                        success_rate: questionResponses.length > 0 ? Math.round((correctCount / questionResponses.length) * 100) : 0,
+                        avg_time_spent: questionResponses.length > 0 ? 
+                            Math.round(questionResponses.reduce((sum, r) => sum + r.time_spent, 0) / questionResponses.length) : 0
+                    };
+                });
+            }
+
+            saveData() {
+                // Save to localStorage
+                localStorage.setItem('importedStudents', JSON.stringify(this.processedStudents));
+                localStorage.setItem('importedQuestions', JSON.stringify(this.data.questions));
+                localStorage.setItem('importedQuestionPerformance', JSON.stringify(this.processedQuestions));
+                localStorage.setItem('importedTeachers', JSON.stringify(Array.from(this.teachers)));
+                
+                // Create class summary
+                const classSummary = {
+                    total_students: this.processedStudents.length,
+                    total_questions: this.data.questions.length,
+                    class_average: Math.round(this.processedStudents.reduce((sum, s) => sum + s.overall_score, 0) / this.processedStudents.length),
+                    category_averages: {
+                        SIN: Math.round(this.processedStudents.filter(s => s.category_scores.SIN > 0).reduce((sum, s) => sum + s.category_scores.SIN, 0) / this.processedStudents.filter(s => s.category_scores.SIN > 0).length) || 0,
+                        EMI: Math.round(this.processedStudents.filter(s => s.category_scores.EMI > 0).reduce((sum, s) => sum + s.category_scores.EMI, 0) / this.processedStudents.filter(s => s.category_scores.EMI > 0).length) || 0,
+                        DEO: Math.round(this.processedStudents.filter(s => s.category_scores.DEO > 0).reduce((sum, s) => sum + s.category_scores.DEO, 0) / this.processedStudents.filter(s => s.category_scores.DEO > 0).length) || 0
+                    }
+                };
+                
+                localStorage.setItem('importedClassSummary', JSON.stringify(classSummary));
+            }
+
+            showImportStatus(message, type) {
+                const statusDiv = document.getElementById('import-status');
+                const contentDiv = document.getElementById('status-content');
+                
+                statusDiv.classList.remove('hidden');
+                
+                const colorClass = {
+                    'info': 'text-blue-600',
+                    'success': 'text-green-600',
+                    'error': 'text-red-600'
+                }[type];
+                
+                contentDiv.innerHTML = `<p class="${colorClass} font-medium">${message}</p>`;
+            }
+
+            showDataPreview() {
+                const previewDiv = document.getElementById('data-preview');
+                const table = document.getElementById('preview-table');
+                
+                previewDiv.classList.remove('hidden');
+                
+                // Show preview of first 10 students
+                const previewData = this.processedStudents.slice(0, 10);
+                
+                table.innerHTML = `
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Student ID</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Teacher</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Overall Score</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        ${previewData.map(student => `
+                            <tr>
+                                <td class="px-4 py-2 text-sm text-gray-900">${student.student_id}</td>
+                                <td class="px-4 py-2 text-sm text-gray-900">${student.name}</td>
+                                <td class="px-4 py-2 text-sm text-gray-900">${student.teacher}</td>
+                                <td class="px-4 py-2 text-sm text-gray-900">${student.overall_score}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                `;
+            }
+
+            showActionButtons() {
+                document.getElementById('action-buttons').classList.remove('hidden');
+            }
+
+            showTeacherFilter() {
+                const teacherSection = document.getElementById('teacher-filter-section');
+                const teacherSelect = document.getElementById('teacher-select');
+                
+                teacherSection.classList.remove('hidden');
+                
+                // Populate teacher options
+                const teachers = Array.from(this.teachers);
+                teacherSelect.innerHTML = '<option value="all">All Teachers</option>' + 
+                    teachers.map(teacher => `<option value="${teacher}">${teacher}</option>`).join('');
+            }
+
+            filterByTeacher(teacher) {
+                if (teacher === 'all') {
+                    this.processedStudents = JSON.parse(localStorage.getItem('importedStudents'));
+                } else {
+                    const allStudents = JSON.parse(localStorage.getItem('importedStudents'));
+                    this.processedStudents = allStudents.filter(student => student.teacher === teacher);
+                }
+                
+                // Update class summary for filtered data
+                if (this.processedStudents.length > 0) {
+                    const classSummary = {
+                        total_students: this.processedStudents.length,
+                        total_questions: this.data.questions.length,
+                        class_average: Math.round(this.processedStudents.reduce((sum, s) => sum + s.overall_score, 0) / this.processedStudents.length),
+                        category_averages: {
+                            SIN: Math.round(this.processedStudents.filter(s => s.category_scores.SIN > 0).reduce((sum, s) => sum + s.category_scores.SIN, 0) / this.processedStudents.filter(s => s.category_scores.SIN > 0).length) || 0,
+                            EMI: Math.round(this.processedStudents.filter(s => s.category_scores.EMI > 0).reduce((sum, s) => sum + s.category_scores.EMI, 0) / this.processedStudents.filter(s => s.category_scores.EMI > 0).length) || 0,
+                            DEO: Math.round(this.processedStudents.filter(s => s.category_scores.DEO > 0).reduce((sum, s) => sum + s.category_scores.DEO, 0) / this.processedStudents.filter(s => s.category_scores.DEO > 0).length) || 0
+                        }
+                    };
+                    
+                    localStorage.setItem('filteredClassSummary', JSON.stringify(classSummary));
+                    localStorage.setItem('filteredStudents', JSON.stringify(this.processedStudents));
+                }
+                
+                this.showDataPreview();
+            }
+
+            downloadTemplates() {
+                // Create template CSV files
+                const combinedTemplate = 'student_id,name,teacher,Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12,Q13,Q14,Q15,Q16,Q17,Q18,Q19,Q20,Q21,Q22,Q23,Q24,Q25,Q26,Q27,Q28,Q29,Q30,Q31,Q32,Q33,Q34,Q35,Q36,Q37,Q38,Q39,Q40\nSTU001,John Smith,Ms. Johnson,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true\nSTU002,Jane Doe,Ms. Johnson,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true\nSTU003,Mike Wilson,Mr. Brown,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,false,true,true,false';
+                
+                const questionsTemplate = 'question_id,category\nQ1,SIN\nQ2,EMI\nQ3,DEO\nQ4,SIN\nQ5,EMI\nQ6,DEO\nQ7,SIN\nQ8,EMI\nQ9,DEO\nQ10,SIN\nQ11,EMI\nQ12,DEO\nQ13,SIN\nQ14,EMI\nQ15,DEO\nQ16,SIN\nQ17,EMI\nQ18,DEO\nQ19,SIN\nQ20,EMI\nQ21,DEO\nQ22,SIN\nQ23,EMI\nQ24,DEO\nQ25,SIN\nQ26,EMI\nQ27,DEO\nQ28,SIN\nQ29,EMI\nQ30,DEO\nQ31,SIN\nQ32,EMI\nQ33,DEO\nQ34,SIN\nQ35,EMI\nQ36,DEO\nQ37,SIN\nQ38,EMI\nQ39,DEO\nQ40,SIN';
+
+                // Download files
+                this.downloadCSV(combinedTemplate, 'student_responses_template.csv');
+                this.downloadCSV(questionsTemplate, 'questions_template.csv');
+            }
+
+            downloadCSV(content, filename) {
+                const blob = new Blob([content], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            }
+
+            animateElements() {
+                anime({
+                    targets: '.bg-white',
+                    translateY: [20, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100),
+                    duration: 600,
+                    easing: 'easeOutQuart'
+                });
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.csvImporter = new CSVImporter();
+        });
+    </script>
+</body>
+</html>
